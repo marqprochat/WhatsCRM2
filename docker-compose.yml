@@ -1,0 +1,35 @@
+services:
+  whatscrm-db:
+    image: mariadb:10.11
+    container_name: whatscrm-db
+    restart: unless-stopped
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-WhatscrmRoot_2026!}
+      MYSQL_DATABASE: ${DBNAME:-whatscrm}
+      MYSQL_USER: ${DBUSER:-whatscrm}
+      MYSQL_PASSWORD: ${DBPASS:-WhatscrmDB_2026!}
+    volumes:
+      - ./db-data:/var/lib/mysql
+      - ./database/import.sql:/docker-entrypoint-initdb.d/01-import.sql:ro
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  whatscrm-app:
+    build:
+      context: ./app
+      dockerfile: ../Dockerfile
+    container_name: whatscrm-app
+    restart: unless-stopped
+    depends_on:
+      whatscrm-db:
+        condition: service_healthy
+    ports:
+      - "8001:8001"
+    env_file:
+      - ./app/.env
+    volumes:
+      - ./sessions:/usr/src/app/sessions

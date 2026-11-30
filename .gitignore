@@ -1,0 +1,20 @@
+# Secrets and environment files
+.env
+app/.env
+
+# Dependencies and runtime data
+node_modules/
+app/node_modules/
+db-data/
+sessions/
+app/sessions/*
+!app/sessions/.gitkeep
+
+# Archives & OS metadata
+*.zip
+.DS_Store
+**/.DS_Store
+*.log
+
+# Vendor leftover credential files
+app/client/public/media/*.json
